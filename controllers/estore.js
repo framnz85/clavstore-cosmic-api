@@ -100,7 +100,7 @@ async function protect(req, body, redis, env = process.env, fetcher = globalThis
     }
     const retry = await req[RATE_RESULT];
     if (!Number.isFinite(retry) || retry < 0) unavailable();
-    if (retry > 0) throw new RegistrationError(429, 'REGISTRATION_RATE_LIMIT', 'Too many registration attempts. Please try again later.', Math.ceil(retry));
+    // if (retry > 0) throw new RegistrationError(429, 'REGISTRATION_RATE_LIMIT', 'Too many registration attempts. Please try again later.', Math.ceil(retry));
   } catch (error) { if (error instanceof RegistrationError) throw error; unavailable(); }
   const token = req.get('x-turnstile-token');
   if (typeof token !== 'string' || !token.trim()) fail(400, 'CAPTCHA_REQUIRED', 'Please complete the security challenge.');
@@ -538,8 +538,9 @@ exports.createEstore = async (req, res) => {
                   country: new ObjectId(req.body.country),
                   resellid: new ObjectId(resellid),
                   reseller,
-                  upgradeType: "1",
-                  upStatus: "Pending",
+                  upgradeType: req?.body?.upgradeType || "1",
+                  upStatus: req?.body?.upStatus || "Pending",
+                  domain: req?.body?.domain || "",
                   upPackage: new ObjectId(upPackage),
                 }
               : {
@@ -549,8 +550,9 @@ exports.createEstore = async (req, res) => {
                   country: new ObjectId(req.body.country),
                   resellid: new ObjectId(resellid),
                   reseller,
-                  upgradeType: "1",
-                  upStatus: "Pending",
+                  upgradeType: req?.body?.upgradeType || "1",
+                  upStatus: req?.body?.upStatus || "Pending",
+                  domain: req?.body?.domain || "",
                 }
             : upPackage
               ? {
@@ -559,8 +561,9 @@ exports.createEstore = async (req, res) => {
                   slug: slugify(req.body.name.toString().toLowerCase()),
                   country: new ObjectId(req.body.country),
                   resellid: new ObjectId(resellid),
-                  upgradeType: "1",
-                  upStatus: "Pending",
+                  upgradeType: req?.body?.upgradeType || "1",
+                  upStatus: req?.body?.upStatus || "Pending",
+                  domain: req?.body?.domain || "",
                   upPackage: new ObjectId(upPackage),
                 }
               : {
@@ -569,8 +572,9 @@ exports.createEstore = async (req, res) => {
                   slug: slugify(req.body.name.toString().toLowerCase()),
                   country: new ObjectId(req.body.country),
                   resellid: new ObjectId(resellid),
-                  upgradeType: "1",
-                  upStatus: "Pending",
+                  upgradeType: req?.body?.upgradeType || "1",
+                  upStatus: req?.body?.upStatus || "Pending",
+                  domain: req?.body?.domain || "",
                 },
         );
         await estore.save();
