@@ -118,16 +118,6 @@ async function protect(req, body, redis, env = process.env, fetcher = globalThis
   } catch (_) { unavailable(); }
   const hosts = (env.TURNSTILE_EXPECTED_HOSTNAMES || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
   const age = Date.now() - Date.parse(result && result.challenge_ts);
-  console.log('[TURNSTILE DEBUG]', {
-    success: result?.success,
-    challenge_ts: result?.challenge_ts,
-    age,
-    hostname: result?.hostname,
-    allowedHosts: hosts,
-    action: result?.action,
-    expectedAction: env.TURNSTILE_EXPECTED_ACTION,
-    errorCodes: result?.['error-codes']
-  });
   if (!result || result.success !== true || !Number.isFinite(age) || age < -30000 || age > 300000 || (hosts.length && !hosts.includes(String(result.hostname).toLowerCase())) || (env.TURNSTILE_EXPECTED_ACTION && result.action !== env.TURNSTILE_EXPECTED_ACTION)) fail(400, 'CAPTCHA_INVALID', 'Security challenge expired or failed. Please complete it again.');
   // Defense in depth: reject reuse even if an upstream verification response is repeated.
   try {
