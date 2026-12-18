@@ -100,7 +100,7 @@ async function protect(req, body, redis, env = process.env, fetcher = globalThis
     }
     const retry = await req[RATE_RESULT];
     if (!Number.isFinite(retry) || retry < 0) unavailable();
-    // if (retry > 0) throw new RegistrationError(429, 'REGISTRATION_RATE_LIMIT', 'Too many registration attempts. Please try again later.', Math.ceil(retry));
+    if (retry > 0) throw new RegistrationError(429, 'REGISTRATION_RATE_LIMIT', 'Too many registration attempts. Please try again later.', Math.ceil(retry));
   } catch (error) { if (error instanceof RegistrationError) throw error; unavailable(); }
   const token = req.get('x-turnstile-token');
   if (typeof token !== 'string' || !token.trim()) fail(400, 'CAPTCHA_REQUIRED', 'Please complete the security challenge.');
@@ -118,6 +118,16 @@ async function protect(req, body, redis, env = process.env, fetcher = globalThis
   } catch (_) { unavailable(); }
   const hosts = (env.TURNSTILE_EXPECTED_HOSTNAMES || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
   const age = Date.now() - Date.parse(result && result.challenge_ts);
+  console.log('[TURNSTILE DEBUG]', {
+    success: result?.success,
+    challenge_ts: result?.challenge_ts,
+    age,
+    hostname: result?.hostname,
+    allowedHosts: hosts,
+    action: result?.action,
+    expectedAction: env.TURNSTILE_EXPECTED_ACTION,
+    errorCodes: result?.['error-codes']
+  });
   if (!result || result.success !== true || !Number.isFinite(age) || age < -30000 || age > 300000 || (hosts.length && !hosts.includes(String(result.hostname).toLowerCase())) || (env.TURNSTILE_EXPECTED_ACTION && result.action !== env.TURNSTILE_EXPECTED_ACTION)) fail(400, 'CAPTCHA_INVALID', 'Security challenge expired or failed. Please complete it again.');
   // Defense in depth: reject reuse even if an upstream verification response is repeated.
   try {
